@@ -1,0 +1,5 @@
+DATABASE_URL="postgresql://postgres:123@localhost:5432/invetam"
+
+port = 6006
+
+JWT_SECRET=4578794658552255DDFF

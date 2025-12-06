@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  user_id  Int      @id @default(autoincrement())
+  username String   @db.VarChar(100)
+  emailid  String   @unique @db.VarChar(150)
+  password String   @db.VarChar(255)
+  habits   habits[]
+}
+
+model habit_completions {
+  completion_id   Int       @id @default(autoincrement())
+  habit_id        Int
+  completion_date DateTime  @db.Date
+  created_at      DateTime? @default(now()) @db.Timestamp(6)
+  habits          habits    @relation(fields: [habit_id], references: [habit_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_completion_habit")
+
+  @@unique([habit_id, completion_date], map: "unique_habit_day")
+}
+
+model habits {
+  habit_id          Int                 @id @default(autoincrement())
+  user_id           Int
+  title             String              @db.VarChar(255)
+  description       String?
+  is_active         Boolean?            @default(true)
+  created_at        DateTime?           @default(now()) @db.Timestamp(6)
+  habit_completions habit_completions[]
+  users             users               @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_habits_user")
+}
